@@ -39,7 +39,18 @@ jobs:
       
       - name: Test connectivity to MV server
         run: |
+          echo "=== curl simples ==="
           curl -v --max-time 30 -o /dev/null "http://2896prd.cloudmv.com.br/sigss" || true
+          echo "=== curl com headers do Chrome headless ==="
+          curl -v --max-time 30 -o /dev/null "http://2896prd.cloudmv.com.br/sigss" \
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/142.0.0.0 Safari/537.36" \
+            -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8" \
+            -H "Accept-Language: en-US,en;q=0.9" \
+            -H "Upgrade-Insecure-Requests: 1" \
+            -H "Sec-Fetch-Dest: document" \
+            -H "Sec-Fetch-Mode: navigate" \
+            -H "Sec-Fetch-Site: none" \
+            -H "Sec-Fetch-User: ?1" || true
       
       - name: Run autenticador
         env:
