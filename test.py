@@ -31,6 +31,7 @@ options.add_argument("--disable-dev-shm-usage")
 options.add_argument("--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable")
 options.add_argument("--disable-blink-features=AutomationControlled")
 options.add_argument("--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36")
+options.set_capability('goog:loggingPrefs', {'performance': 'ALL'})
 
 # Configuração para GitHub Actions (usa Chrome do sistema)
 print("Iniciando navegador...", flush=True)
@@ -85,6 +86,26 @@ def logaAcessa():
       print("=== Início do page_source ===")
       print(driver.page_source[:2000])
       print("=== Fim do page_source ===")
+      print("=== Eventos de rede do Chrome ===")
+      try:
+        import json as _json
+        for entry in driver.get_log('performance'):
+          try:
+            m = _json.loads(entry.get('message','{}'))['message']
+            if m.get('method') in ('Network.requestWillBeSent','Network.responseReceived','Network.loadingFailed'):
+              p = m.get('params',{})
+              src = p.get('request') or p.get('response') or {}
+              url = src.get('url','')
+              status = (p.get('response') or {}).get('status','')
+              headers = (p.get('response') or {}).get('headers',{})
+              err = p.get('errorText','')
+              print(f"[NET] {m['method']} status={status} err={err} url={url}")
+              if headers:
+                print(f"      headers={headers}")
+          except Exception:
+            pass
+      except Exception as e:
+        print("perf log error: " + str(e))
     except Exception:
       pass
     raise
